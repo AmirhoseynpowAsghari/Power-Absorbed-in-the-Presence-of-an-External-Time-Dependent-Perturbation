@@ -1,32 +1,80 @@
-[
+{
+ "provenance": {
+  "stage": "master-set free-energy ranking (corrected)",
+  "supersedes": "the earlier free_energy_ranking_results.json produced with a hand-copied residual whose filling convention was 2x the canonical one (n_calc 3.77 vs 2.885 for the two roots); those F values compared unequal fillings and are void",
+  "functional": "Omega = M[xi - E + 2 Dbar b - (2/beta) ln(1+e^{-beta E})] + U A^2 - (4 Delta_t/t) A B  (fe_ranking_core, V1-V4 verified)",
+  "point": {
+   "U": 95.0,
+   "Delta_t": 4.5,
+   "n": 1.885,
+   "V_SO": 0.8,
+   "T": 0.1
+  },
+  "Nk": 80,
+  "utc": "2026-11-29T11:53:33+00:00"
+ },
+ "ranking": [
   {
-    "root": {
-      "D0": 0.0,
-      "DS": 0.0,
-      "mu": 4.237364027845747,
-      "V_SO": 0.8,
-      "U": 95.0,
-      "Delta_t": 4.5,
-      "n": 1.885,
-      "T": 0.1,
-      "label": "normal"
-    },
-    "F": -17.006927655084354,
-    "n_calc": 3.769999999999998
+   "label": "SC",
+   "D0": 0.32402520006782787,
+   "DS": 1.5271063552119264,
+   "mu": 4.417234668604117,
+   "Deff": 0.8506423363928707,
+   "residual_norm": 1.4623395056482744e-11,
+   "F": -0.5677945780195603,
+   "mu_window": {
+    "mu": 4.417234668604117,
+    "band": [
+     -4.595650117230423,
+     4.595650117230423
+    ],
+    "inside": true,
+    "excess": 0.0,
+    "edge_tolerance": 1e-08
+   },
+   "omega": -8.89428192833832,
+   "n_calc": 1.8849999999999023,
+   "n_error": -9.769962616701378e-14,
+   "mu_check": -5.0206283574993904e-11,
+   "dF_dD0": 8.881784197001251e-11,
+   "dF_dDS": -8.881784197001251e-11
   },
   {
-    "root": {
-      "D0": 0.09307443786659216,
-      "DS": -5.671648631478461,
-      "mu": 1.5333476822904182,
-      "V_SO": 0.8,
-      "U": 95.0,
-      "Delta_t": 4.5,
-      "n": 1.885,
-      "T": 0.1,
-      "label": "SC_seed_2.0_-4.0"
-    },
-    "F": -8.888615672355945,
-    "n_calc": 2.8850000000084197
+   "label": "normal",
+   "D0": 0.0,
+   "DS": 0.0,
+   "mu": 4.237364027845747,
+   "Deff": 0.0,
+   "residual_norm": 0.0,
+   "F": -0.5176144397209903,
+   "mu_window": {
+    "mu": 4.237364027845747,
+    "band": [
+     -4.595650117230423,
+     4.595650117230423
+    ],
+    "inside": true,
+    "excess": 0.0,
+    "edge_tolerance": 1e-08
+   },
+   "omega": -8.505045632210225,
+   "n_calc": 1.884999999999999,
+   "n_error": -1.1102230246251565e-15,
+   "mu_check": 7.640288401944417e-11,
+   "dF_dD0": 0.0,
+   "dF_dDS": 0.0
   }
-]
+ ],
+ "winner": {
+  "label": "SC",
+  "F": -0.5677945780195603,
+  "mu": 4.417234668604117,
+  "inside_band": true
+ },
+ "verification": {
+  "max_abs_n_error": 9.769962616701378e-14,
+  "max_abs_mu_check": 7.640288401944417e-11,
+  "max_abs_dF_dD0": 8.881784197001251e-11,
+  "max_abs_dF_dDS": 8.881784197001251e-11
+ }
+}
