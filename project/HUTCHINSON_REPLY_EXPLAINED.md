@@ -1,6 +1,8 @@
 # What Joel Hutchinson's reply means (for this repository)
 
-**Status:** explanatory note only. No solver, policy, dataset, figure or PDF is changed here.
+**Status:** explanatory note; §6 documents the follow-up implementation (2026-11-26) in which
+the free-energy ranking was added and the strict-policy family figures were modified
+accordingly. Sections 1–5 predate that implementation and change no numbers of their own.
 **Scope:** the email reply about chemical-potential roots outside the bare Rashba band, in the
 context of [arXiv:1801.08988](https://arxiv.org/abs/1801.08988) (Hutchinson–Hirsch–Marsiglio,
 "Enhancement of Superconducting $T_c$ due to the Spin-orbit Interaction", PRB 97, 184513 (2018)),
@@ -203,6 +205,107 @@ should be added for the ranking; (ii) whether they ever compared free energies o
 roots in the HHM parameter regime (they did in the 2019 extended-Hubbard paper, but with a
 different interaction); (iii) whether they would expect a first-order branch switch below $T_c$
 at $U\sim95t$, $\Delta t=4.5t$, $n=1.885$.
+
+---
+
+## 6. Update (2026-11-26): the recommendation is implemented; the strict-family figures are modified
+
+The "practical checklist" of §3 is now executed in code, and **the strict-policy family figures
+are modified on the basis of the free-energy comparison** (not on band-window flags or residual
+norms).
+
+### 6.1 The verified free-energy functional
+
+`project/ultrasonic/fe_ranking_core.py` implements the ranking. Every candidate root solves the
+repository's **canonical** residual `gap_equations.make_residual(Delta_t)` at fixed
+$(n, T) = (1.885,\ T_{\rm rank})$, so all roots share one filling convention
+$n = M[1-(\xi/E)\tanh(\beta E/2)]$. The free energy per site is
+
+$$
+\Omega = M\big[\xi - E + 2\bar\Delta b - \tfrac{2}{\beta}\ln(1+e^{-\beta E})\big]
++ U A^{2} - \tfrac{4\Delta_t}{t} A B, \qquad
+F = \Omega + \mu n ,
+$$
+
+with $b = \bar\Delta\tanh(\beta E/2)/(2E)$, $A = M[b]$, $B = M[\varepsilon b]$. The quasiparticle
+part is HHM Eq. (28) at $T=0$ plus the free-quasiparticle term; the interaction constant follows
+from the exact vertex identity $\mathrm{term}_s(k) = U - (2\Delta_t/t)\,\varepsilon_s(k)$ of
+`kgrid.build_kgrid`, i.e. the separable symmetric pairing kernel
+$V(k,k') = U - (2\Delta_t/t)(\varepsilon_k + \varepsilon_{k'})$ with channel matrix
+$G = \begin{pmatrix} U & -2\Delta_t/t \\ -2\Delta_t/t & 0\end{pmatrix}$, whose MF decoupling
+constant is $2\cdot\frac12 [A,B]\,G\,[A,B]^T$. The gap-term coefficient $2\bar\Delta b$ and the
+factor 2 in the constant were fixed by an exact least-squares fit of the gap-stationarity
+conditions at three roots: $C = 2.000000$, $\alpha = 2.000000$, residual $7\times10^{-10}$.
+
+**Verification battery** (`fe_verification_battery.json`; run `python fe_ranking_core.py`):
+
+| check | requirement | max error over the ranked roots |
+|---|---|---|
+| V1 normal-state identity | $\Omega(\bar\Delta{=}0) = 2M[-\ln(1+e^{-\beta\xi})/\beta]$ exactly | $0$ (machine) |
+| V2 number equation | $n = n_{\rm target}$ at every root | $1.6\times10^{-14}$ |
+| V3 $\mu$-derivative | $-\partial\Omega/\partial\mu = n$ at fixed gaps | $1.3\times10^{-10}$ |
+| V4 gap stationarity | $\partial F/\partial D_0 = \partial F/\partial \Delta^s = 0$ at every root | $1.2\times10^{-9}$ |
+
+### 6.2 Correction of the earlier master-set ranking
+
+The first `free_energy_ranking.py` (PR #24) hand-copied the residual with a $1/N_k^2$ k-sum
+weight against $2N_k^2$ band states — twice the canonical mean, while its constant term was not
+rescaled — so its SC roots solved a *different* filling equation ($n_{\rm calc} = 1+n = 2.885$
+instead of $2n = 3.77$) and its $F$ comparison mixed two fillings; its $\Omega$ additionally
+carried a 2x kinetic term and an $\ln(1-f)$ entropy form that fails V1. **Those numbers are
+void and superseded** by the corrected run (`free_energy_ranking_results.json`, regenerated
+2026-11-26):
+
+| root | $D_0$ | $\Delta^s$ | $\mu$ | band | $F$ | verdict |
+|---|---|---|---|---|---|---|
+| SC | 0.324025 | 1.527106 | 4.417235 | in | **−0.567795** | **winner** |
+| normal | 0 | 0 | 4.237364 | in | −0.517614 | runner-up |
+
+At the master set ($U=95t$, $\Delta t=4.5t$, $V_{SO}=0.8t$, $n=1.885$, $T=0.1$) the
+self-consistent SC root — the strict policy's kept answer — is the thermodynamic winner
+($\Delta F \approx 0.050$ per site); the previous "normal state wins" conclusion was an artifact
+of the unequal-filling comparison.
+
+### 6.3 The strict-family figures are now modified (FE verdicts)
+
+`project/ultrasonic/regenerate_strict_family_figures_fe.py` ranks the roots at all 1,520 family
+$(U,V_{SO})$ points ($T_{\rm rank}=0.1$) and regenerates the four $W/W_N$ family figures into
+`project/ultrasonic/figures/strict_policy_fe/`, with the FE verdicts recorded per point in
+`project/ultrasonic/results/strict_policy_fe/strict_family_data_fe.json`
+(verification maxima over the whole scan: $|n_{\rm err}| \le 1.6\times10^{-14}$,
+$|\mu\text{-check}| \le 1.3\times10^{-10}$, $|\partial F| \le 1.2\times10^{-9}$):
+
+* **526 of 1,520 family points (538 plotted rows)**: the strict policy drops every root there
+  (out-of-band $\mu$), but the dropped root **is** the $F$-winner at $T=0.1$ —
+  $F_{\rm removed} < F_{\rm normal}$. These are the *removed-yet-physical* answers: their
+  $W/W_N$ curves are **restored** in the figures as dashed orange curves with square markers
+  (taken from the relaxed archive branch, which the $T=0.1$ winner continues at every one of
+  the 538 rows).
+* **0 points**: a strict-kept in-band root is metastable at $T=0.1$ (the strict curves that are
+  drawn are everywhere the $F$-winner; had any been beaten, they would carry open orange
+  squares).
+* **153 points**: the comparison is trivial at $T_{\rm rank}=0.1$ (the strict branch has
+  $T_c < 0.1$, so no SC root exists at the ranking temperature); flagged
+  `fe_trivial_comparison` in the JSON and not marked in the figures.
+
+So the figure modification is exactly the free-energy recommendation in visual form: where the
+strict policy shows *nothing*, the thermodynamic answer is drawn back in; where it shows a
+curve, that curve has passed the $F$ comparison; nothing is restored or removed on the basis
+of the band-window flag alone. The visible discontinuity where a restored ribbon meets a
+strict curve (e.g. $U \approx 47t$ at $V_{SO}=0$) is the physical first-order switch between
+competing branches — the comparison, not the plotting, decides which side is drawn solid.
+
+### 6.4 Caveats that travel with these figures
+
+* $T_{\rm rank}=0.1$ is a single-temperature verdict (the master-set convention); the curves
+  themselves span $T/T_c \in (0,1)$. For points with $T_c < 0.1$ the comparison is trivial and
+  flagged as such; a temperature-resolved $F(T)$ ranking along each branch is the natural next
+  refinement.
+* The enumeration is multi-start on the canonical residual (branch seeds + generic seeds); it
+  finds all roots we know how to find, but "all roots" is a numerical claim, not a proof.
+* $W/W_N$ on an out-of-band root describes a state with no Fermi surface; restoring the curve
+  answers "which state is thermodynamic", not "does the ultrasonic construction remain valid
+  there" — §3's last row still applies to the interpretation of the restored curves.
 
 ## References
 

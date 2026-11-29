@@ -3,3 +3,9 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 project/paper_correction/eqcache/
+
+# sandbox
+.venv/
+
+# FE scan cache (1520 per-point files; rebuildable from strict_family_data.json)
+project/ultrasonic/results/strict_policy_fe/checkpoints/
